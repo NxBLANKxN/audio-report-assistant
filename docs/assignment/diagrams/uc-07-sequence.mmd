@@ -1,0 +1,19 @@
+sequenceDiagram
+    actor U as 使用者
+    participant W as 報告編輯頁
+    participant A as RecordService與ReportService
+    participant D as SQLite
+    U->>W: 選範本建立報告
+    W->>A: records.createReport與revision
+    A->>D: 驗證逐字稿確認狀態與範本所有權
+    A->>D: 保存快照、正文及紀錄關聯
+    A-->>W: 已建立報告
+    U->>W: 填寫或保留空白正文
+    W->>A: reports.update與revision
+    alt 名稱與版本通過
+      A->>D: 更新Markdown與revision
+      A-->>W: 已儲存報告
+    else 衝突
+      A-->>W: 名稱選項或版本衝突
+      W-->>U: 保留草稿供確認
+    end

@@ -1,0 +1,27 @@
+@startuml
+left to right direction
+skinparam defaultFontName Microsoft JhengHei
+actor "使用者" as User
+actor "外部報告整理服務" as External
+rectangle "AI助理系統" {
+  usecase "UC-01 帳號註冊、登入與登出" as UC01
+  usecase "UC-02 建立與管理轉錄紀錄" as UC02
+  usecase "UC-03 採集、保存與管理音檔" as UC03
+  usecase "UC-04 批次或即時轉錄" as UC04
+  usecase "UC-05 校正、回聽與匯出逐字稿" as UC05
+  usecase "UC-06 管理與選用報告範本" as UC06
+  usecase "UC-07 手動建立與編輯報告" as UC07
+  usecase "UC-08 AI 報告整理" as UC08
+  usecase "UC-09 匯出或刪除報告" as UC09
+}
+User -- UC01
+User -- UC02
+User -- UC03
+User -- UC04
+User -- UC05
+User -- UC06
+User -- UC07
+User -- UC08
+User -- UC09
+External -- UC08
+@enduml

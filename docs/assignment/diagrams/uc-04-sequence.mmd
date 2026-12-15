@@ -1,0 +1,35 @@
+sequenceDiagram
+    actor U as 使用者
+    participant W as 網頁
+    participant A as 轉錄服務與API
+    participant P as Python GPU worker
+    participant D as SQLite
+    alt 批次
+      U->>W: 開始轉錄
+      W->>A: transcription.start
+      A->>D: 保存queued工作與來源快照
+      A->>P: 有序完整音檔
+      P-->>A: 進度與區段
+      A->>D: 保存繁體待套用結果
+      W->>A: 查詢工作及結果
+      A-->>W: 狀態與繁體預覽
+    else 即時
+      U->>W: 勾選即時並開始錄音
+      W->>A: liveTranscription.start
+      A->>P: 載入並保留一份模型
+      P-->>W: 經API通知準備完成
+      loop 每五秒PCM
+        W->>A: append與序號
+        A->>P: 滾動音訊窗口
+        P-->>A: 已確認與暫定區段
+        A->>D: 增量保存
+        A-->>W: 增量繁體文字
+      end
+      U->>W: 停止錄音
+      W->>A: final尾段
+      A->>P: 確認尾段並結束worker
+    end
+    U->>W: 明確套用
+    W->>A: applyResult與紀錄revision
+    A->>D: 檢查來源與版本後更新待確認逐字稿
+    A-->>W: 新版紀錄

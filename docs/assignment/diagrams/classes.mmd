@@ -1,0 +1,109 @@
+classDiagram
+    class AuthService {
+      +register(username, password)
+      +login(username, password)
+      +createSession(userId)
+      +getUser(token)
+      +logout(token)
+    }
+    class RecordService {
+      +list(userId)
+      +create(userId, title, collision)
+      +update(userId, id, revision, title, collision)
+      +saveTranscript(userId, id, revision, text, confirm, segments)
+      +delete(userId, id, revision)
+    }
+    class AudioService {
+      +upload(userId, id, revision, file, origin)
+      +read(userId, id, clipId)
+    }
+    class AudioClipService {
+      +begin(userId, recordId, revision, input)
+      +append(userId, recordId, id, sequence, data)
+      +finish(userId, recordId, id, expectedChunks)
+      +remove(userId, recordId, id, revision)
+    }
+    class TranscriptionService {
+      +start(userId, recordId, revision, language)
+      +cancel(userId, id)
+      +apply(userId, id, revision)
+    }
+    class LiveTranscriptionService {
+      +start(userId, recordId, audioId)
+      +append(userId, id, sequence, pcm, final, after)
+      +get(userId, id, after)
+      +apply(userId, recordId, revision)
+      +close()
+    }
+    class TranscriptionProvider {
+      <<interface>>
+      +transcribe(input)
+    }
+    class PythonTranscriptionProvider {
+      +transcribe(input)
+    }
+    class TemplateService {
+      +create(userId, input)
+      +update(userId, id, revision, input)
+      +delete(userId, id, revision)
+    }
+    class ReportService {
+      +create(userId, title, template, record, collision)
+      +update(userId, id, revision, title, contentMarkdown, collision)
+      +delete(userId, id, revision)
+    }
+    class ReportGenerator {
+      <<interface>>
+      +generate(input)
+    }
+    class UnconfiguredReportGenerator {
+      +generate(input)
+    }
+    class ExternalReportAdapter {
+      <<planned>>
+      +generate(input)
+    }
+    class TranscriptionRecord {
+      <<type>>
+      +string id
+      +string transcriptText
+      +int revision
+      +int currentStep
+      +TranscriptSegment[] transcriptSegments
+    }
+    class TranscriptSegment {
+      <<type>>
+      +string audioId
+      +number startSeconds
+      +number endSeconds
+      +string text
+      +string speaker
+    }
+    class Template {
+      <<type>>
+      +string id
+      +TemplateSection[] sections
+      +int revision
+    }
+    class Report {
+      <<type>>
+      +string id
+      +string recordId
+      +Template templateSnapshot
+      +string contentMarkdown
+      +int revision
+    }
+    AudioService *-- AudioClipService : owns
+    AudioService --> RecordService : authorizes
+    AudioClipService --> RecordService : authorizes
+    TranscriptionService --> RecordService
+    LiveTranscriptionService --> RecordService
+    TranscriptionService --> TranscriptionProvider
+    PythonTranscriptionProvider ..|> TranscriptionProvider
+    UnconfiguredReportGenerator ..|> ReportGenerator
+    ExternalReportAdapter ..|> ReportGenerator : planned
+    RecordService --> TranscriptionRecord
+    TranscriptionRecord *-- TranscriptSegment : stores JSON
+    TemplateService --> Template
+    ReportService --> Report
+    Report --> Template : snapshot

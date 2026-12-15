@@ -1,0 +1,9 @@
+flowchart TB
+    A["訪問層<br/>行動裝置、個人電腦"]
+    B["展示層<br/>React、Web Audio、狀態與頁面切換、tRPC／HTTP"]
+    C["介面層<br/>API 閘道"]
+    D["服務層<br/>使用者認證、音檔管理、紀錄與範本管理、語音轉錄、報告生成"]
+    E["資料存取層<br/>使用者資料、音檔資料、轉錄紀錄、工作狀態、範本資料、報告資料"]
+    F["資料儲存層<br/>IndexedDB、SQLite、File System"]
+    G["運行環境<br/>本機、伺服器"]
+    A --> B --> C --> D --> E --> F --> G

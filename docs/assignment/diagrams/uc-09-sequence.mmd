@@ -1,0 +1,19 @@
+sequenceDiagram
+    actor U as 使用者
+    participant W as 報告編輯與匯出頁
+    participant A as 應用API與ReportService
+    participant D as SQLite
+    alt 匯出
+      U->>W: 下載Markdown
+      W->>A: report/export
+      A->>D: 讀取擁有的已儲存正文
+      A-->>W: Markdown附件
+      W-->>U: 下載檔案
+    else 刪除
+      U->>W: 確認刪除
+      W->>A: reports.delete與revision
+      A->>D: 檢查所有權與版本後刪除
+      A->>D: 關聯紀錄退回第四步
+      A-->>W: 刪除結果與新版紀錄
+      W-->>U: 更新清單與步驟
+    end

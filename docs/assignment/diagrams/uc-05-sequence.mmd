@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor U as 使用者
+    participant W as 逐字稿編輯頁
+    participant A as API與RecordService
+    participant D as SQLite
+    U->>W: 播放某個區段
+    W->>A: 取得對應受保護音檔Range
+    A-->>W: 音訊內容
+    W->>W: 定位起點並於終點停止
+    U->>W: 修改內容／講者並儲存
+    W->>A: records.saveTranscript與revision
+    A->>A: 驗證來源與文字一致，轉繁體
+    A->>D: 版本一致才交易更新
+    A-->>W: 已儲存文字與新版revision
+    U->>W: 下載已儲存TXT
+    W->>A: transcript/export
+    A->>D: 讀取擁有的已儲存內容
+    A-->>W: UTF-8 TXT含時間與講者

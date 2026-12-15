@@ -1,0 +1,28 @@
+{
+  "name": "audio-report-assistant",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "bun": ">=1.4.4"
+  },
+  "scripts": {
+    "dev:web": "bun run --cwd apps/web dev",
+    "dev:api": "bun run --cwd apps/api dev",
+    "start:api": "bun run --cwd apps/api start",
+    "db:migrate": "bun apps/api/src/db/migrate.ts",
+    "typecheck": "tsc -p apps/api/tsconfig.json && tsc -b apps/web/tsconfig.json",
+    "build": "bun run --cwd apps/web build",
+    "test": "bun test apps/api/tests"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "@types/bun": "1.4.4"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.105.1",
+    "@trpc/client": "11.22.1",
+    "@trpc/server": "11.22.1",
+    "@trpc/tanstack-react-query": "11.22.1"
+  }
+}

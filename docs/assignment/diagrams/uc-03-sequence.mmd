@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor U as 使用者
+    participant W as 錄音頁與MediaRecorder
+    participant L as IndexedDB
+    participant A as 音訊API與AudioClipService
+    participant S as SQLite與私有檔案
+    U->>W: 選來源並開始錄音
+    W->>W: 請求權限並混音
+    loop 取得錄音區塊
+      W->>L: 先保存區塊
+      W->>A: audio.begin與有序區塊上傳
+      A->>S: 摘要去重並保存區塊
+      A-->>W: 已收到序號
+      W->>L: 標記已確認
+    end
+    U->>W: 停止錄音
+    W->>A: audio.finish與expectedChunks
+    A->>S: 合併、媒體驗證與WebM正規化
+    alt 成功
+      A->>S: 更新complete及紀錄版本
+      A-->>W: 完整音檔資訊
+      W->>L: 清除已完成本機暫存
+    else 失敗或斷線
+      A-->>W: 保留可恢復資料與錯誤
+    end

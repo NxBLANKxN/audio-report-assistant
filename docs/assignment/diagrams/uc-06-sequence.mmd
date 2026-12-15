@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor U as 使用者
+    participant W as 範本管理與第四步
+    participant A as TemplateService與ReportService
+    participant D as SQLite
+    U->>W: 編輯章節並儲存
+    W->>A: templates.create或update
+    A->>A: 驗證結構與所有權
+    A->>D: 保存sections_json及revision
+    A-->>W: 範本
+    U->>W: 選取範本建立報告
+    W->>A: records.createReport
+    A->>D: 讀取範本並保存template_snapshot_json
+    A-->>W: 報告及預填正文
+    opt 後續刪除範本
+      W->>A: templates.delete
+      A->>D: 刪除範本，報告保留快照
+    end

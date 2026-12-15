@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 720" role="img" aria-labelledby="title">
+<title id="title">AI助理系統架構方塊圖</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#346b55"/></marker></defs>
+<rect width="1360" height="720" fill="white"/>
+<g font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" fill="#173e30">
+<text x="680" y="37" text-anchor="middle" font-size="25" font-weight="700">Block Diagram for System Architecture</text>
+<rect x="181" y="67" width="1158" height="538" rx="14" fill="#fbfdfc" stroke="#86aa9a"/>
+<text x="306" y="95" text-anchor="middle" font-size="18" font-weight="700">AI助理系統</text>
+<rect x="16" y="213" width="120" height="76" rx="9" fill="#eaf5ef" stroke="#78a18e"/>
+<text x="76.0" y="245" text-anchor="middle" font-size="20" font-weight="700">使用者</text>
+<rect x="205" y="186" width="214" height="130" rx="9" fill="#eaf5ef" stroke="#78a18e"/>
+<text x="312.0" y="218" text-anchor="middle" font-size="20" font-weight="700">網頁端</text>
+<text x="312.0" y="247" text-anchor="middle" font-size="16" font-weight="400">React 操作介面</text>
+<text x="312.0" y="271" text-anchor="middle" font-size="16" font-weight="400">Web Audio／IndexedDB</text>
+<rect x="522" y="170" width="270" height="162" rx="9" fill="#eaf5ef" stroke="#78a18e"/>
+<text x="657.0" y="202" text-anchor="middle" font-size="20" font-weight="700">應用程式後端</text>
+<text x="657.0" y="231" text-anchor="middle" font-size="16" font-weight="400">Bun／tRPC 與檔案端點</text>
+<text x="657.0" y="255" text-anchor="middle" font-size="16" font-weight="400">帳號、音檔、紀錄服務</text>
+<text x="657.0" y="279" text-anchor="middle" font-size="16" font-weight="400">範本、報告服務</text>
+<rect x="986" y="121" width="304" height="111" rx="9" fill="#eaf5ef" stroke="#78a18e"/>
+<text x="1138.0" y="153" text-anchor="middle" font-size="20" font-weight="700">轉錄服務</text>
+<text x="1138.0" y="182" text-anchor="middle" font-size="16" font-weight="400">批次與即時工作</text>
+<text x="1138.0" y="206" text-anchor="middle" font-size="16" font-weight="400">OpenCC 繁體轉換</text>
+<rect x="986" y="305" width="304" height="110" rx="9" fill="#eaf5ef" stroke="#78a18e"/>
+<text x="1138.0" y="337" text-anchor="middle" font-size="20" font-weight="700">轉錄程序</text>
+<text x="1138.0" y="366" text-anchor="middle" font-size="16" font-weight="400">Python／Faster-Whisper</text>
+<text x="1138.0" y="390" text-anchor="middle" font-size="16" font-weight="400">CUDA GPU 推論</text>
+<rect x="522" y="395" width="270" height="86" rx="9" fill="#eaf5ef" stroke="#78a18e"/>
+<text x="657.0" y="427" text-anchor="middle" font-size="20" font-weight="700">SQLite</text>
+<text x="657.0" y="456" text-anchor="middle" font-size="16" font-weight="400">帳號、紀錄、工作與報告</text>
+<rect x="986" y="491" width="304" height="86" rx="9" fill="#eaf5ef" stroke="#78a18e"/>
+<text x="1138.0" y="523" text-anchor="middle" font-size="20" font-weight="700">私有音檔目錄</text>
+<text x="1138.0" y="552" text-anchor="middle" font-size="16" font-weight="400">錄音與上傳音檔</text>
+<rect x="205" y="491" width="214" height="86" rx="9" fill="#eaf5ef" stroke="#78a18e"/>
+<text x="312.0" y="523" text-anchor="middle" font-size="20" font-weight="700">報告生成介面</text>
+<text x="312.0" y="552" text-anchor="middle" font-size="16" font-weight="400">ReportGenerator 未設定實作</text>
+<rect x="205" y="645" width="214" height="60" rx="9" fill="#eaf5ef" stroke="#78a18e"/>
+<text x="312.0" y="677" text-anchor="middle" font-size="20" font-weight="700">外部 AI 報告服務</text>
+<path d="M136 251H205" fill="none" stroke="#346b55" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="171" y="237" text-anchor="middle" font-size="14" font-weight="400">操作</text>
+<path d="M419 251H522" fill="none" stroke="#346b55" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="470" y="235" text-anchor="middle" font-size="14" font-weight="400">HTTP</text>
+<path d="M792 187H986" fill="none" stroke="#346b55" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="889" y="172" text-anchor="middle" font-size="14" font-weight="400">轉錄工作</text>
+<path d="M1138 232V305" fill="none" stroke="#346b55" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="1221" y="273" text-anchor="middle" font-size="14" font-weight="400">JSONL</text>
+<path d="M657 332V395" fill="none" stroke="#346b55" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="691" y="365" text-anchor="middle" font-size="14" font-weight="400">SQL</text>
+<path d="M986 207H916V416H792" fill="none" stroke="#346b55" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="851" y="404" text-anchor="middle" font-size="14" font-weight="400">工作與結果</text>
+<path d="M760 332V355H845V513H986" fill="none" stroke="#346b55" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="916" y="500" text-anchor="middle" font-size="14" font-weight="400">檔案讀寫</text>
+<path d="M1138 415V491" fill="none" stroke="#346b55" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1220" y="456" text-anchor="middle" font-size="14" font-weight="400">讀取批次音檔</text>
+<path d="M522 290H480V535H419" fill="none" stroke="#346b55" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="455" y="561" text-anchor="middle" font-size="14" font-weight="400">生成端點</text>
+<path d="M312 577V645" fill="none" stroke="#346b55" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="7 5"/>
+<text x="409" y="628" text-anchor="middle" font-size="14" font-weight="400">預留 HTTP 整合</text>
+<text x="1000" y="640" text-anchor="middle" font-size="15" font-weight="400">實線為現行介面，虛線為規劃整合</text>
+</g></svg>

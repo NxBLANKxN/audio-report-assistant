@@ -1,0 +1,30 @@
+sequenceDiagram
+    actor U as 使用者
+    participant W as 報告編輯頁
+    participant A as 應用API
+    participant D as SQLite
+    participant E as 外部AI報告服務
+    U->>W: 勾選預留選項並輸入網址
+    W->>W: 本頁暫存與格式檢查
+    U->>W: 儲存報告
+    opt 正文或標題有變更
+      W->>A: 只送正文與報告revision
+      A->>D: 保存手動報告
+      A-->>W: 已儲存報告
+    end
+    W-->>U: 顯示尚未串接，不呼叫外部API
+    Note over W,E: 以下是未來規劃，不是目前的執行路徑
+    opt 未來外部整合完成且使用者選擇AI
+      W->>A: 請求候選稿
+      A->>A: 驗證所有權、非空逐字稿及服務設定
+      A->>E: 逐字稿、範本與原稿快照
+      alt 外部成功且格式正確
+        E-->>A: candidateMarkdown與來源版本
+        A-->>W: 候選稿
+        U->>W: 預覽後選擇套用
+        W->>A: 候選稿與revision
+        A->>D: 版本一致才儲存
+      else 外部失敗或版本過期
+        A-->>W: 保留原稿並顯示原因
+      end
+    end

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1140" viewBox="0 0 1400 1140" role="img" aria-labelledby="title">
+<title id="title">AI助理系統活動泳道圖</title>
+<rect width="1400" height="1140" fill="white"/>
+<g font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif">
+<text x="700" y="36" text-anchor="middle" font-size="25">AI助理系統活動泳道圖</text>
+<rect x="35" y="58" width="665" height="1052" rx="7" fill="#f3faf5" stroke="#6e9a86" stroke-width="2"/>
+<rect x="700" y="58" width="665" height="1052" rx="7" fill="#f0f6f3" stroke="#6e9a86" stroke-width="2"/>
+<rect x="35" y="58" width="665" height="48" rx="7" fill="#daeee2" stroke="#6e9a86" stroke-width="2"/>
+<rect x="700" y="58" width="665" height="48" rx="7" fill="#daeee2" stroke="#6e9a86" stroke-width="2"/>
+<text x="365" y="90" text-anchor="middle" font-size="22">使用者</text>
+<text x="1035" y="90" text-anchor="middle" font-size="22">AI助理系統</text>
+<circle cx="365" cy="133" r="9" fill="#356b56" stroke="#356b56"/>
+<circle cx="365" cy="1080" r="13" fill="white" stroke="#356b56"/><circle cx="365" cy="1080" r="9" fill="#356b56" stroke="#356b56"/>
+<rect x="199" y="153" width="332" height="44" rx="7" fill="white" stroke="#6e9a86" stroke-width="2"/>
+<text x="365" y="181" text-anchor="middle" font-size="19">輸入帳號與密碼</text>
+<rect x="869" y="211" width="332" height="44" rx="7" fill="white" stroke="#6e9a86" stroke-width="2"/>
+<text x="1035" y="239" text-anchor="middle" font-size="19">驗證登入並顯示紀錄清單</text>
+<rect x="199" y="327" width="332" height="44" rx="7" fill="white" stroke="#6e9a86" stroke-width="2"/>
+<text x="365" y="355" text-anchor="middle" font-size="19">錄音或上傳音檔</text>
+<rect x="869" y="385" width="332" height="44" rx="7" fill="white" stroke="#6e9a86" stroke-width="2"/>
+<text x="1035" y="413" text-anchor="middle" font-size="19">保存音檔及執行轉錄</text>
+<rect x="199" y="455" width="332" height="44" rx="7" fill="white" stroke="#6e9a86" stroke-width="2"/>
+<text x="365" y="483" text-anchor="middle" font-size="19">校正轉錄結果或手動輸入</text>
+<rect x="869" y="513" width="332" height="44" rx="7" fill="white" stroke="#6e9a86" stroke-width="2"/>
+<text x="1035" y="541" text-anchor="middle" font-size="19">儲存逐字稿</text>
+<rect x="199" y="571" width="332" height="44" rx="7" fill="white" stroke="#6e9a86" stroke-width="2"/>
+<text x="365" y="599" text-anchor="middle" font-size="19">選擇範本並編輯報告</text>
+<rect x="869" y="704" width="332" height="44" rx="7" fill="white" stroke="#6e9a86" stroke-width="2"/>
+<text x="1035" y="732" text-anchor="middle" font-size="19">取得整理草稿或提示失敗</text>
+<rect x="199" y="774" width="332" height="44" rx="7" fill="white" stroke="#6e9a86" stroke-width="2"/>
+<text x="365" y="802" text-anchor="middle" font-size="19">有草稿時查看並決定是否套用</text>
+<rect x="199" y="880" width="332" height="44" rx="7" fill="white" stroke="#6e9a86" stroke-width="2"/>
+<text x="365" y="908" text-anchor="middle" font-size="19">確認報告並選擇匯出</text>
+<rect x="869" y="956" width="332" height="44" rx="7" fill="white" stroke="#6e9a86" stroke-width="2"/>
+<text x="1035" y="984" text-anchor="middle" font-size="19">儲存報告並提供 Markdown</text>
+<path d="M230 286 L365 260 L500 286 L365 312 L230 286" fill="none" stroke="#356b56" stroke-width="2"/>
+<text x="365" y="292" text-anchor="middle" font-size="15">建立或開啟紀錄後選擇來源</text>
+<path d="M230 660 L365 634 L500 660 L365 686 L230 660" fill="none" stroke="#356b56" stroke-width="2"/>
+<text x="365" y="666" text-anchor="middle" font-size="19">使用 AI 報告整理？</text>
+<line x1="365" y1="142" x2="365" y2="153" stroke="#356b56" stroke-width="2"/>
+<line x1="365" y1="153" x2="359.0" y2="141.0" stroke="#356b56" stroke-width="2"/>
+<line x1="365" y1="153" x2="371.0" y2="141.0" stroke="#356b56" stroke-width="2"/>
+<line x1="531" y1="175" x2="760" y2="175" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="175" x2="760" y2="233" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="233" x2="869" y2="233" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="233" x2="857.0" y2="239.0" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="233" x2="857.0" y2="227.0" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="247" x2="760" y2="247" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="247" x2="760" y2="286" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="286" x2="500" y2="286" stroke="#356b56" stroke-width="2"/>
+<line x1="500" y1="286" x2="512.0" y2="280.0" stroke="#356b56" stroke-width="2"/>
+<line x1="500" y1="286" x2="512.0" y2="292.0" stroke="#356b56" stroke-width="2"/>
+<line x1="365" y1="312" x2="365" y2="327" stroke="#356b56" stroke-width="2"/>
+<line x1="365" y1="327" x2="359.0" y2="315.0" stroke="#356b56" stroke-width="2"/>
+<line x1="365" y1="327" x2="371.0" y2="315.0" stroke="#356b56" stroke-width="2"/>
+<text x="431" y="325" text-anchor="middle" font-size="14">錄音或上傳</text>
+<line x1="230" y1="286" x2="110" y2="286" stroke="#356b56" stroke-width="2"/>
+<line x1="110" y1="286" x2="110" y2="477" stroke="#356b56" stroke-width="2"/>
+<line x1="110" y1="477" x2="199" y2="477" stroke="#356b56" stroke-width="2"/>
+<line x1="199" y1="477" x2="187.0" y2="483.0" stroke="#356b56" stroke-width="2"/>
+<line x1="199" y1="477" x2="187.0" y2="471.0" stroke="#356b56" stroke-width="2"/>
+<text x="161" y="274" text-anchor="middle" font-size="14">手動輸入</text>
+<line x1="531" y1="349" x2="760" y2="349" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="349" x2="760" y2="407" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="407" x2="869" y2="407" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="407" x2="857.0" y2="413.0" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="407" x2="857.0" y2="401.0" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="423" x2="760" y2="423" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="423" x2="760" y2="477" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="477" x2="531" y2="477" stroke="#356b56" stroke-width="2"/>
+<line x1="531" y1="477" x2="543.0" y2="471.0" stroke="#356b56" stroke-width="2"/>
+<line x1="531" y1="477" x2="543.0" y2="483.0" stroke="#356b56" stroke-width="2"/>
+<line x1="531" y1="493" x2="760" y2="493" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="493" x2="760" y2="535" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="535" x2="869" y2="535" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="535" x2="857.0" y2="541.0" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="535" x2="857.0" y2="529.0" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="552" x2="760" y2="552" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="552" x2="760" y2="593" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="593" x2="531" y2="593" stroke="#356b56" stroke-width="2"/>
+<line x1="531" y1="593" x2="543.0" y2="587.0" stroke="#356b56" stroke-width="2"/>
+<line x1="531" y1="593" x2="543.0" y2="599.0" stroke="#356b56" stroke-width="2"/>
+<line x1="365" y1="615" x2="365" y2="634" stroke="#356b56" stroke-width="2"/>
+<line x1="365" y1="634" x2="359.0" y2="622.0" stroke="#356b56" stroke-width="2"/>
+<line x1="365" y1="634" x2="371.0" y2="622.0" stroke="#356b56" stroke-width="2"/>
+<line x1="500" y1="660" x2="760" y2="660" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="660" x2="760" y2="726" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="726" x2="869" y2="726" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="726" x2="857.0" y2="732.0" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="726" x2="857.0" y2="720.0" stroke="#356b56" stroke-width="2"/>
+<text x="595" y="649" text-anchor="middle" font-size="15">是</text>
+<line x1="869" y1="743" x2="760" y2="743" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="743" x2="760" y2="796" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="796" x2="531" y2="796" stroke="#356b56" stroke-width="2"/>
+<line x1="531" y1="796" x2="543.0" y2="790.0" stroke="#356b56" stroke-width="2"/>
+<line x1="531" y1="796" x2="543.0" y2="802.0" stroke="#356b56" stroke-width="2"/>
+<line x1="230" y1="660" x2="110" y2="660" stroke="#356b56" stroke-width="2"/>
+<line x1="110" y1="660" x2="110" y2="902" stroke="#356b56" stroke-width="2"/>
+<line x1="110" y1="902" x2="199" y2="902" stroke="#356b56" stroke-width="2"/>
+<line x1="199" y1="902" x2="187.0" y2="908.0" stroke="#356b56" stroke-width="2"/>
+<line x1="199" y1="902" x2="187.0" y2="896.0" stroke="#356b56" stroke-width="2"/>
+<text x="166" y="650" text-anchor="middle" font-size="15">否</text>
+<line x1="365" y1="818" x2="365" y2="880" stroke="#356b56" stroke-width="2"/>
+<line x1="365" y1="880" x2="359.0" y2="868.0" stroke="#356b56" stroke-width="2"/>
+<line x1="365" y1="880" x2="371.0" y2="868.0" stroke="#356b56" stroke-width="2"/>
+<line x1="531" y1="902" x2="760" y2="902" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="902" x2="760" y2="978" stroke="#356b56" stroke-width="2"/>
+<line x1="760" y1="978" x2="869" y2="978" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="978" x2="857.0" y2="984.0" stroke="#356b56" stroke-width="2"/>
+<line x1="869" y1="978" x2="857.0" y2="972.0" stroke="#356b56" stroke-width="2"/>
+<line x1="1035" y1="1000" x2="1035" y2="1080" stroke="#356b56" stroke-width="2"/>
+<line x1="1035" y1="1080" x2="374" y2="1080" stroke="#356b56" stroke-width="2"/>
+<line x1="374" y1="1080" x2="386.0" y2="1074.0" stroke="#356b56" stroke-width="2"/>
+<line x1="374" y1="1080" x2="386.0" y2="1086.0" stroke="#356b56" stroke-width="2"/>
+</g></svg>

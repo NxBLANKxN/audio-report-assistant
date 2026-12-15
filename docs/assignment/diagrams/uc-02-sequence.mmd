@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor U as 使用者
+    participant W as 紀錄清單
+    participant A as tRPC與RecordService
+    participant D as SQLite
+    U->>W: 建立或改名紀錄
+    W->>A: records.create或records.update
+    A->>D: 檢查所有權與同名
+    alt 同名且尚未選擇
+      A-->>W: 名稱衝突與選項
+      W-->>U: 覆蓋或附編號
+      U->>W: 明確選擇
+      W->>A: 重送操作與衝突處理選擇
+    end
+    A->>D: 交易檢查revision並建立或更新
+    A-->>W: 新版紀錄
+    W-->>U: 清單與對應步驟
+    opt 刪除紀錄
+      U->>W: 確認刪除
+      W->>A: records.delete與revision
+      A->>D: 解除報告關聯並刪除依存資料
+      A-->>W: 刪除結果
+    end

@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph USER[使用者]
+      START((開始))
+      LOGIN[輸入帳號與密碼]
+      SOURCE{建立或開啟紀錄後選擇來源}
+      AUDIO[錄音或上傳音檔]
+      REVIEW[校正轉錄結果或手動輸入]
+      REPORT[選擇範本並編輯報告]
+      AI{使用 AI 報告整理?}
+      CONFIRM[有草稿時查看並決定是否套用]
+      EXPORT[確認報告並選擇匯出]
+      END((結束))
+    end
+    subgraph SYSTEM[AI助理系統]
+      AUTH[驗證登入並顯示紀錄清單]
+      TRANS[保存音檔及處理即時或批次轉錄]
+      SAVE_TEXT[儲存逐字稿]
+      DRAFT[取得整理草稿或提示失敗]
+      SAVE_REPORT[儲存報告並提供 Markdown]
+    end
+    START --> LOGIN --> AUTH --> SOURCE
+    SOURCE -->|錄音或上傳| AUDIO --> TRANS --> REVIEW
+    SOURCE -->|手動輸入| REVIEW
+    REVIEW --> SAVE_TEXT --> REPORT --> AI
+    AI -->|是| DRAFT --> CONFIRM --> EXPORT
+    AI -->|否| EXPORT
+    EXPORT --> SAVE_REPORT --> END

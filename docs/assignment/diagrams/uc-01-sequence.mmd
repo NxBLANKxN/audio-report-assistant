@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor U as 使用者
+    participant W as 登入網頁
+    participant A as tRPC與AuthService
+    participant D as SQLite
+    U->>W: 提交註冊或登入
+    W->>A: auth.register或auth.login
+    A->>A: 格式與可信來源檢查
+    A->>D: 查詢帳號
+    alt 註冊且名稱可用
+      A->>A: Argon2id雜湊
+      A->>D: 新增使用者
+    else 登入
+      A->>A: 驗證密碼雜湊
+    end
+    alt 通過驗證
+      A->>D: 保存Session token雜湊與期限
+      A-->>W: 使用者與HttpOnly Cookie
+      W-->>U: 顯示紀錄清單
+    else 失敗
+      A-->>W: 安全錯誤訊息
+    end
+    U->>W: 登出
+    W->>A: auth.logout
+    A->>D: 刪除Session
+    A-->>W: 清除Cookie
+    W-->>U: 回登入頁

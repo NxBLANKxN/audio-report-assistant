@@ -1,0 +1,123 @@
+erDiagram
+    USERS ||--o{ SESSIONS : owns
+    USERS ||--o{ TEMPLATES : owns
+    USERS ||--o{ REPORTS : owns
+    USERS ||--o{ TRANSCRIPTION_RECORDS : owns
+    USERS ||--o{ TRANSCRIPTION_JOBS : owns
+    USERS ||--o{ LIVE_TRANSCRIPTION_SESSIONS : owns
+    TRANSCRIPTION_RECORDS ||--o{ RECORD_AUDIO : contains
+    TRANSCRIPTION_RECORDS |o--o| REPORTS : links
+    TEMPLATES |o--o{ REPORTS : source
+    TRANSCRIPTION_RECORDS ||--o{ TRANSCRIPTION_JOBS : runs
+    RECORD_AUDIO ||--o{ AUDIO_CHUNKS : uploading
+    TRANSCRIPTION_RECORDS ||--o{ LIVE_TRANSCRIPTION_SESSIONS : runs
+    RECORD_AUDIO ||--o{ LIVE_TRANSCRIPTION_SESSIONS : source
+    LIVE_TRANSCRIPTION_SESSIONS ||--o{ LIVE_TRANSCRIPTION_SEGMENTS : confirms
+    USERS {
+      text id PK
+      text username UK
+      text password_hash
+      text created_at
+    }
+    SESSIONS {
+      text token_hash PK
+      text user_id FK
+      integer expires_at
+    }
+    TEMPLATES {
+      text id PK
+      text user_id FK
+      text name
+      text description
+      text sections_json
+      integer revision
+      text created_at
+      text updated_at
+    }
+    TRANSCRIPTION_RECORDS {
+      text id PK
+      text user_id FK
+      text title
+      text source_type
+      text transcript_text
+      text transcript_segments_json
+      integer transcript_confirmed
+      integer current_step
+      integer revision
+      text created_at
+      text updated_at
+    }
+    RECORD_AUDIO {
+      text id PK
+      text record_id FK
+      text storage_key UK
+      text original_name
+      text origin
+      text mime_type
+      integer byte_size
+      real duration_seconds
+      text status
+      integer revision
+      text created_at
+    }
+    AUDIO_CHUNKS {
+      text audio_id PK,FK
+      integer sequence PK
+      text storage_key UK
+      integer byte_size
+      text digest
+    }
+    AUDIO_GARBAGE {
+      text storage_key PK
+    }
+    REPORTS {
+      text id PK
+      text user_id FK
+      text template_id FK
+      text record_id FK,UK
+      text title
+      text template_snapshot_json
+      text content_markdown
+      integer revision
+      text created_at
+      text updated_at
+    }
+    TRANSCRIPTION_JOBS {
+      text id PK
+      text user_id FK
+      text record_id FK
+      text status
+      real progress
+      text language
+      text snapshot_json
+      text raw_result_json
+      text result_json
+      text error
+      text created_at
+      text started_at
+      text finished_at
+    }
+    LIVE_TRANSCRIPTION_SESSIONS {
+      text id PK
+      text user_id FK
+      text record_id FK
+      text audio_id FK
+      text storage_key
+      text status
+      integer next_sequence
+      integer samples
+      text last_digest
+      integer confirmed_count
+      integer characters
+      text provisional_json
+      text error
+      text created_at
+      text updated_at
+    }
+    LIVE_TRANSCRIPTION_SEGMENTS {
+      text session_id PK,FK
+      integer ordinal PK
+      real start_seconds
+      real end_seconds
+      text text
+    }
