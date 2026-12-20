@@ -69,10 +69,22 @@ export class ReportService {
       return this.get(userId, id);
     }).immediate();
   }
-  update(userId: string, id: string, revision: number, title: string, content: string, collision?: CollisionResolution) {
+  update(userId: string, id: string, revision: number, title: string, content: string, collision?: CollisionResolution,
+    aiSource?: { recordId: string; recordRevision: number }) {
     return this.db.transaction(() => {
       const source = this.get(userId, id);
       if (source.revision !== revision) throw new AppError("CONFLICT", "報告已有新版本，請先保存你的文字，再重新載入。");
+      if (aiSource) {
+        if (title !== source.title || collision || !content.trim()) throw new AppError("BAD_REQUEST", "套用候選稿只允許更新報告正文。");
+        // Check the transcript and report together under the same SQLite write lock.
+        const record = this.db.query<{ revision: number; transcript_confirmed: number; transcript_text: string }, [string, string]>(
+          "SELECT revision, transcript_confirmed, transcript_text FROM transcription_records WHERE id = ? AND user_id = ?",
+        ).get(aiSource.recordId, userId);
+        if (source.recordId !== aiSource.recordId || !record || record.revision !== aiSource.recordRevision ||
+            !record.transcript_confirmed || !record.transcript_text.trim()) {
+          throw new AppError("CONFLICT", "逐字稿或來源關聯已變更，請重新載入並重新整理報告。");
+        }
+      }
       const resolved = resolveTitle(this.db, "report", userId, title, collision, source);
       const now = new Date().toISOString();
       if (resolved.target) {

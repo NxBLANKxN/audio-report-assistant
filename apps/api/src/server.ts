@@ -1,9 +1,11 @@
+import { PythonSpeakerProvider } from "./modules/diarization/provider";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { openDatabase } from "./db/database";
 import { createServices } from "./services";
 import { createHttpHandler } from "./http";
 import { readConfig } from "./config";
+import { ExternalReportAdapter } from "./modules/report-generation/external-report-adapter";
 import { PythonTranscriptionProvider } from "./modules/transcription/provider";
 import { toTraditional } from "./modules/transcription/traditional";
 import { openLiveWorker } from "./modules/transcription/live-provider";
@@ -12,7 +14,9 @@ const config = await readConfig();
 mkdirSync(dirname(config.databasePath), { recursive: true });
 const db = openDatabase(config.databasePath, { migrate: false });
 const services = createServices(db, config.audio, config.transcription.enabled ? { provider: new PythonTranscriptionProvider(config.transcription), audioDirectory: config.audio.directory, convert: toTraditional } : undefined,
-  config.transcription.enabled ? signal => openLiveWorker({ ...config.transcription, workerPath: resolve(dirname(config.transcription.workerPath), "live_worker.py") }, signal) : undefined);
+  config.transcription.enabled ? signal => openLiveWorker({ ...config.transcription, workerPath: resolve(dirname(config.transcription.workerPath), "live_worker.py") }, signal) : undefined,
+  config.reportAi ? new ExternalReportAdapter(config.reportAi) : undefined,
+  config.speakers ? new PythonSpeakerProvider(config.speakers) : undefined);
 await services.audio.cleanup();
 const handle = createHttpHandler({ services, webOrigin: config.webOrigin, secureCookie: config.secureCookie });
 const server = Bun.serve({

@@ -22,4 +22,8 @@ export const templateInput = z.object({
   })).min(1).max(30).refine(sections => new Set(sections.map(section => section.key)).size === sections.length, "章節識別碼不可重複。"),
 });
 export const reportTitle = z.string().trim().min(1).max(200).refine(value => !/[\r\n]/.test(value));
-export const reportUpdate = versionedIdentifier.extend({ title: reportTitle, contentMarkdown: z.string().max(200000), collision: collisionResolution });
+export const maximumReportLength = 200_000;
+export const reportUpdate = versionedIdentifier.extend({
+  title: reportTitle, contentMarkdown: z.string().max(maximumReportLength), collision: collisionResolution,
+  aiSource: z.object({ recordId: z.uuid(), recordRevision: z.number().int().positive() }).optional(),
+});
