@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { ArrowRight, Save, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowRight, Save, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Label } from '@/components/ui/label'
+import { ReportBody } from './report-body'
 import { Separator } from '@/components/ui/separator'
-import { Field, Notice, TextField } from '@/components/form-field'
+import { Field, Notice } from '@/components/form-field'
 import { useConfirmation } from '@/hooks/use-confirmation'
 import { errorMessage, queryClient, trpc } from '@/lib/api'
 import type { ApiOutputs } from '@/lib/api'
@@ -23,9 +22,6 @@ export function ReportEditor({ initial, onDirty, onDeleted, onContinue, onReplac
   const [content, setContent] = useState(initial.contentMarkdown)
   const [message, setMessage] = useState<string | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
-  const [useAi, setUseAi] = useState(false)
-  const [aiApiUrl, setAiApiUrl] = useState('')
-  const [aiApiError, setAiApiError] = useState<string | null>(null)
   const [continuing, setContinuing] = useState(false)
   const { confirm, dialog } = useConfirmation()
   const collision = useNameCollision()
@@ -43,9 +39,7 @@ export function ReportEditor({ initial, onDirty, onDeleted, onContinue, onReplac
     setTitle(nextTitle); setContent(nextContent); setMessage(null); setFailure(null)
     onDirty(nextTitle !== baseline.title || nextContent !== baseline.contentMarkdown)
   }
-  async function save() {
-    const result = changed ? await collision.run(choice => update.mutateAsync({ id: baseline.id, revision: baseline.revision, title, contentMarkdown: content, collision: choice })) : baseline
-    if (!result) return null
+  async function acceptSaved(result: Report) {
     setBaseline(result); setTitle(result.title); setContent(result.contentMarkdown); onDirty(false)
     queryClient.setQueryData(trpc.reports.get.queryKey({ id: result.id }), result)
     if (result.id !== baseline.id) onReplaced?.(result)
@@ -57,32 +51,37 @@ export function ReportEditor({ initial, onDirty, onDeleted, onContinue, onReplac
       await queryClient.cancelQueries({ queryKey: trpc.reports.get.queryKey({ id: baseline.id }) })
       queryClient.removeQueries({ queryKey: trpc.reports.get.queryKey({ id: baseline.id }) })
     }
-    return result
+  }
+  function clearFeedback() {
+    setFailure(null); setMessage(null)
+  }
+  async function applyDraft(draft: ApiOutputs['reports']['generate']) {
+    if (pending || changed || baseline.revision !== draft.sourceRevision || baseline.recordId !== draft.sourceRecordId) {
+      throw new Error('原稿或來源已有變動，請重新整理。')
+    }
+    clearFeedback()
+    // A draft applies to the exact saved report and transcript it was based on.
+    // Never enter the manual rename / collision retry flow here.
+    const result = await update.mutateAsync({
+      id: baseline.id, revision: draft.sourceRevision, title: baseline.title,
+      contentMarkdown: draft.candidateMarkdown,
+      aiSource: { recordId: draft.sourceRecordId, recordRevision: draft.sourceRecordRevision },
+    })
+    await acceptSaved(result)
+    setMessage('已套用 AI 草稿並儲存報告。')
   }
   async function submit(next = false) {
     setFailure(null); setMessage(null); setContinuing(true)
     try {
-      const result = await save()
+      const result = changed
+        ? await collision.run(choice => update.mutateAsync({ id: baseline.id, revision: baseline.revision, title, contentMarkdown: content, collision: choice }))
+        : baseline
       if (!result) return
-      if (useAi && !next) {
-        validateAiUrl()
-        setMessage('報告已儲存；外部 AI 尚未串接，目前不會呼叫 API。')
-      }
-      else if (next && onContinue) await onContinue()
+      await acceptSaved(result)
+      if (next && onContinue) await onContinue()
       else setMessage('報告已儲存。')
     } catch (error) { setFailure(errorMessage(error)) }
     finally { setContinuing(false) }
-  }
-  function validateAiUrl() {
-    let error: string | null = null
-    if (aiApiUrl.trim()) {
-      try {
-        if (!/^https?:\/\/[^\s]+$/i.test(aiApiUrl.trim())) throw new Error('Invalid endpoint')
-        const url = new URL(aiApiUrl.trim())
-        if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password || url.hash) throw new Error('Invalid endpoint')
-      } catch { error = '請輸入完整的 HTTP／HTTPS API 網址，不包含帳密或網址片段。' }
-    }
-    setAiApiError(error)
   }
   async function deleteReport() {
     if (!await confirm('刪除報告？', baseline.recordId ? '報告將永久刪除，轉錄紀錄會退回第 4 步。' : '報告與未儲存的編輯將永久刪除。', true)) return
@@ -106,8 +105,11 @@ export function ReportEditor({ initial, onDirty, onDeleted, onContinue, onReplac
   return <>{dialog}{collision.dialog}<Card className="shadow-sm"><CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><CardTitle>編輯報告</CardTitle><Badge variant="secondary">{changed ? '有未儲存內容' : '已儲存'}</Badge></div><p className="text-xs text-muted-foreground">範本：{baseline.templateSnapshot.name}{!baseline.templateId && '（原範本已刪除，快照保留）'}</p><p className="text-xs text-muted-foreground">更新：{formatDateTime(baseline.updatedAt)}</p></CardHeader>
     <CardContent><form onSubmit={event => { event.preventDefault(); void submit() }}><fieldset disabled={pending} className="grid min-w-0 gap-6">
       <Field label="報告標題" value={title} required maxLength={200} onChange={event => edit(event.target.value, content)} />
-      <TextField label="報告正文（Markdown）" className="min-h-96 font-mono text-sm leading-7" value={content} maxLength={200000} rows={18} onChange={event => edit(title, event.target.value)} />
-      <div className="grid gap-4 rounded-xl border bg-muted/30 p-4"><div className="flex items-start gap-3"><Checkbox id={`ai-${baseline.id}`} checked={useAi} disabled={pending} onCheckedChange={value => setUseAi(value === true)} /><Label htmlFor={`ai-${baseline.id}`}>使用外部 AI 整理（預留）</Label><Sparkles className="ml-auto size-4 shrink-0 text-muted-foreground" /></div>{useAi && <><Field label="外部 AI API 網址" type="text" inputMode="url" autoComplete="off" value={aiApiUrl} maxLength={2048} placeholder="https://your-ai-service.example/api/reports" onChange={event => { setAiApiUrl(event.target.value); setAiApiError(null) }} onBlur={validateAiUrl} /><p className="text-xs leading-6 text-muted-foreground">網址僅保留於本次編輯，尚未啟用呼叫。</p>{aiApiError && <Notice error>{aiApiError}</Notice>}</>}</div>
+      <ReportBody
+        key={`${baseline.id}-${baseline.revision}`}
+        report={baseline} content={content} changed={changed} busy={pending}
+        onEdit={value => edit(title, value)} onStart={clearFeedback} onApply={applyDraft}
+      />
       {failure && <Notice error>{failure}</Notice>}{message && <Notice>{message}</Notice>}
       <Separator /><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap gap-2"><Button type="submit" disabled={pending}><Save />{pending ? '處理中…' : '儲存報告'}</Button>{onContinue && <Button type="button" variant="outline" disabled={pending || !title.trim()} onClick={() => void submit(true)}>儲存並前往匯出<ArrowRight /></Button>}</div><Button type="button" variant="destructive" disabled={pending} onClick={() => void deleteReport()}><Trash2 />刪除報告</Button></div>
     </fieldset></form></CardContent></Card></>

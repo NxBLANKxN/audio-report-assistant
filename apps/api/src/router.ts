@@ -2,6 +2,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import { z } from "zod";
 import type { Context } from "./context";
 import { AppError } from "./errors";
+import { ReportGenerationError } from "./modules/report-generation/service";
 import { sessionLifetimeSeconds } from "./modules/auth/service";
 import { sessionCookie } from "./security";
 import { collisionResolution, credentials, identifier, reportTitle, reportUpdate, templateInput, versionedIdentifier } from "./schemas";
@@ -15,7 +16,7 @@ const t = initTRPC.context<Context>().create({
       message: error.code === "INTERNAL_SERVER_ERROR" ? "系統處理失敗，請稍後重試。" : shape.message,
       data: {
         ...shape.data, stack: undefined, requestId: ctx?.requestId,
-        appCode: error.cause instanceof NameConflictError ? "NAME_CONFLICT" : error.cause instanceof AppError && error.cause.code === "SERVICE_UNAVAILABLE" && shape.data.path === "reports.generate" ? "AI_NOT_CONFIGURED" : error.code,
+        appCode: error.cause instanceof NameConflictError ? "NAME_CONFLICT" : error.cause instanceof ReportGenerationError ? error.cause.appCode : error.code,
         nameConflict: error.cause instanceof NameConflictError ? error.cause.conflict : undefined,
       },
     };
@@ -38,6 +39,11 @@ const authProcedure = publicProcedure.use(({ ctx, next }) => {
 });
 
 export const appRouter = t.router({
+  speakers: t.router({
+    settings: protectedProcedure.query(({ ctx }) => ctx.services.speakers.settings()),
+    analyze: protectedProcedure.input(versionedIdentifier.extend({ numSpeakers: z.number().int().min(0).max(8).default(0) }))
+      .mutation(({ ctx, input }) => ctx.services.speakers.analyze(ctx.user.id, input.id, input.revision, input.numSpeakers)),
+  }),
   liveTranscription: t.router({
     settings: protectedProcedure.query(({ ctx }) => ({ available: ctx.services.liveTranscription.available, busy: ctx.services.liveTranscription.busy })),
     start: protectedProcedure.input(identifier.extend({ audioId: z.uuid() })).mutation(({ ctx, input }) => ctx.services.liveTranscription.start(ctx.user.id, input.id, input.audioId)),
@@ -119,24 +125,19 @@ export const appRouter = t.router({
     }),
   }),
   reports: t.router({
+    aiSettings: protectedProcedure.query(({ ctx }) => ({ configured: ctx.services.reportGeneration.configured })),
     list: protectedProcedure.query(({ ctx }) => ctx.services.reports.list(ctx.user.id)),
     get: protectedProcedure.input(identifier).query(({ ctx, input }) => ctx.services.reports.get(ctx.user.id, input.id)),
     create: protectedProcedure.input(z.object({ templateId: z.uuid(), title: reportTitle, collision: collisionResolution })).mutation(({ ctx, input }) =>
       ctx.services.reports.create(ctx.user.id, input.title, ctx.services.templates.get(ctx.user.id, input.templateId), undefined, input.collision)),
     update: protectedProcedure.input(reportUpdate).mutation(({ ctx, input }) =>
-      ctx.services.reports.update(ctx.user.id, input.id, input.revision, input.title, input.contentMarkdown, input.collision)),
+      ctx.services.reports.update(ctx.user.id, input.id, input.revision, input.title, input.contentMarkdown, input.collision, input.aiSource)),
     delete: protectedProcedure.input(versionedIdentifier).mutation(({ ctx, input }) => {
       const recordId = ctx.services.reports.delete(ctx.user.id, input.id, input.revision);
       return { ok: true, record: recordId ? ctx.services.records.get(ctx.user.id, recordId) : null };
     }),
-    generate: protectedProcedure.input(versionedIdentifier).mutation(async ({ ctx, input }) => {
-      const report = ctx.services.reports.get(ctx.user.id, input.id);
-      if (report.revision !== input.revision) throw new AppError("CONFLICT", "報告版本已變更。");
-      return ctx.services.reportGenerator.generate({
-        transcriptText: report.recordId ? ctx.services.records.get(ctx.user.id, report.recordId).transcriptText : "", templateSnapshot: report.templateSnapshot,
-        contentMarkdown: report.contentMarkdown, sourceRevision: report.revision,
-      });
-    }),
+    generate: protectedProcedure.input(versionedIdentifier).mutation(({ ctx, input }) =>
+      ctx.services.reportGeneration.preview(ctx.user.id, input.id, input.revision)),
   }),
 });
 export type AppRouter = typeof appRouter;

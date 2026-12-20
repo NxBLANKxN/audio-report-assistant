@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Notice, TextField, Field } from '@/components/form-field'
 import { errorMessage, trpc, type ApiOutputs } from '@/lib/api'
 import { useConfirmation } from '@/hooks/use-confirmation'
+import { SpeakerPanel } from './speaker-panel'
 import { SavedAudio } from './audio-source-step'
 import { TranscriptionPanel } from './transcription-panel'
 import { formatAudioTime } from './audio-time'
@@ -52,7 +53,10 @@ export function TranscriptStep({ record, onDirty, onSaved }: { record: RecordDat
   return <div className="grid gap-4">{confirmation.dialog}<LiveTranscriptResults record={record} hasDraft={changed} editorBusy={busy} onApplying={value => { if (value) playback.stop(); setApplying(value) }} onApplied={onSaved} /><TranscriptionPanel record={record} hasDraft={changed} editorBusy={busy} onApplying={value => { if (value) playback.stop(); setApplying(value) }} onApplied={onSaved} />
     <Card><CardHeader><CardTitle>確認逐字稿</CardTitle></CardHeader><CardContent className="grid gap-5"><SavedAudio record={record} /><audio ref={playback.audio} preload="none" onPlay={event => pauseOtherAudio(event.currentTarget)} />{playback.failure && <Notice error>{playback.failure}</Notice>}
       <form onSubmit={event => { event.preventDefault(); void submit(true) }}><fieldset disabled={busy} className="grid min-w-0 gap-5">
-        {segments.length ? <><div className="flex flex-wrap justify-between gap-2"><p className="text-sm">{segments.length} 個時間區段</p><Button type="button" variant="outline" onClick={() => void manual()}>改用全文編輯</Button></div><div className="grid gap-4">{segments.slice(page * pageSize, (page + 1) * pageSize).map((segment, offset) => {
+        {segments.length ? <>
+          <SpeakerPanel record={record} segments={segments} busy={busy} onApply={next => {
+            setSegments(next); setPage(0); markDirty()
+          }} /><div className="flex flex-wrap justify-between gap-2"><p className="text-sm">{segments.length} 個時間區段</p><Button type="button" variant="outline" onClick={() => void manual()}>改用全文編輯</Button></div><div className="grid gap-4">{segments.slice(page * pageSize, (page + 1) * pageSize).map((segment, offset) => {
           const index = page * pageSize + offset
           const key = `${segment.audioId}-${index}`
           const playing = playback.state.key === key && playback.state.playing

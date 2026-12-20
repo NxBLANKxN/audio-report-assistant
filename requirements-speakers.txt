@@ -1,0 +1,4 @@
+# Optional local CPU speaker diarization, independent of the transcription GPU.
+av==18.0.0
+numpy==2.3.5
+sherpa-onnx==1.13.3

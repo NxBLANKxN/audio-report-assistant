@@ -6,8 +6,10 @@
 - **轉錄**　錄音時分塊顯示近即時文字，或對完整音檔執行批次辨識。確認結果後再套用。
 - **校對**　按時間區段回放、修改文字與講者標記，匯出 TXT。
 - **報告**　管理個人範本、編輯報告並匯出 Markdown。
+- **自動區分講者**　套用轉錄結果後，使用本機 CPU 分析時間區段，預覽並批次命名講者，可再逐段校正。
+- **AI 報告整理**　依照已確認的逐字稿、講者標記、範本快照與現有正文整理候選稿。確認後才更新報告。
 
-目前沒有自動講者辨識。AI 報告生成只預留介面，尚未接入語言模型。
+兩項功能可分開啟用。未安裝模型或未設定 AI 端點時，仍可手動標記、編輯與下載。
 
 ## 快速開始
 
@@ -54,6 +56,45 @@ bun run dev:web
 
 其他平台請調整 Python 路徑，例如 `.venv/bin/python`，並自行準備相容的 GPU 程式庫。
 
+## 在第三步自動區分講者
+
+使用與轉錄服務相同的 Python 3.12 環境，在專案根目錄執行下列指令。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-speakers.txt
+.\.venv\Scripts\python.exe scripts/setup_speakers.py
+```
+
+重啟後端，在第三步先套用批次或即時辨識的逐字稿，按「分析講者」。可選自動估計或指定 1～8 人，將「講者 A」改為「主持人」等代稱，按「套用講者標記」，檢查後再儲存。預設只補上空白標記。離開前請先儲存。
+
+純文字缺少音訊起訖時間，因此沒有自動分析按鈕。模型在本機執行，單次最多 60 分鐘，每個時間區段只建議一位講者，無法推斷真實姓名。詳見[模型來源、安裝與驗收](docs/diarization.md)。
+
+## 在第五步使用 AI 整理
+
+1. 準備一個支援 Chat Completions 的服務。服務可以是本機 llama.cpp 或經授權的 HTTPS 端點。請先確認模型與伺服器的名稱、可用上下文和費用。
+2. 將下列設定填入根目錄的 `.env`。若已存在同名變數，直接修改原值。重新啟動 API。模型名稱須符合伺服器的設定。
+
+```dotenv
+REPORT_AI_URL=http://127.0.0.1:8080/v1/chat/completions
+REPORT_AI_MODEL=meeting-local
+REPORT_AI_API_KEY=
+REPORT_AI_FORMAT=json_schema
+REPORT_AI_TIMEOUT_MS=120000
+REPORT_AI_MAX_INPUT_CHARS=24000
+```
+
+若使用已安裝的 llama.cpp 與本機 GGUF 指令模型，可開另一個終端機啟動。下例的模型路徑請換成實際檔案，並依可用記憶體調整上下文。
+
+```powershell
+llama-server -m "C:\models\your-instruct-model.gguf" --host 127.0.0.1 --port 8080 -a meeting-local -c 8192
+```
+
+3. 完成並確認非空白的逐字稿。也可以選手動輸入，不需要 GPU。選擇範本，儲存目前修改，按「AI 整理」。瀏覽器會同時顯示原稿及候選稿。可展開「核對原始逐字稿與講者」確認決議、待辦、日期及發言歸屬。按「放棄草稿」不寫入資料，按「套用並儲存」才會更新正文。
+4. 「所有報告」可使用相同流程。已刪除來源紀錄、已略過逐字稿或只有空白內容的報告仍可手動處理。若兩個分頁分別修改報告或逐字稿，舊預覽無法覆蓋新資料。
+5. `REPORT_AI_FORMAT=markdown` 為預設格式，要求模型直接產生含正確標題和章節的 Markdown。支援結構化輸出的伺服器可選 `json_schema`，模型只需提供每一章的內容，標題由後端組合。若回覆不完整、過長或逾時，會提示原因，原稿不變。更詳細的[設定與測試說明](docs/report-generation.md)涵蓋資料傳送範圍與常見問題。
+
+**資料傳送**　只有按「AI 整理」才會將需要的文字送到指定服務。若選用雲端，先確認逐字稿、講者標記和原稿可以外傳。音檔只交給本機語音處理程序。金鑰僅放在後端環境，請勿提交 `.env`。
+
 ## 系統架構
 
 ```mermaid
@@ -66,6 +107,8 @@ flowchart LR
     API -->|子程序| Live["即時 Worker"]
     Batch --> Model["Faster-Whisper Large-V3"]
     Live --> Model
+    API -->|分析時間區段| Diarization[本機 CPU 講者模型]
+    API -->|按下整理才送出文字| AI[指定的報告模型服務]
 ```
 
 | 目錄 | 職責 |
@@ -87,6 +130,9 @@ flowchart LR
 | `FFMPEG_PATH`、`FFPROBE_PATH` | 工具不在 PATH 時，指定執行檔路徑 |
 | `AUDIO_CHUNK_MIB`、`AUDIO_MAX_MIB` | 分塊大小與舊版整檔上傳上限，兩者都不代表分塊錄音的總長度 |
 | `TRANSCRIPTION_ENABLED` | 預設開啟，未準備 GPU 或模型時設為 `false` |
+| `SPEAKER_ENABLED`、`SPEAKER_MODEL_DIR`、`SPEAKER_TIMEOUT_MS` | 關閉分析可設為 false，預設從 data/models/diarization 讀取模型，逾時預設 210 秒 |
+| `REPORT_AI_URL`、`REPORT_AI_MODEL`、`REPORT_AI_API_KEY` | 服務完整網址、模型名稱及選用金鑰。網址與名稱留空即停用 |
+| `REPORT_AI_FORMAT`、`REPORT_AI_TIMEOUT_MS`、`REPORT_AI_MAX_INPUT_CHARS` | 回覆格式、逾時毫秒數及單次輸入字元上限，詳見上方範例 |
 
 ### 資料庫升級
 
